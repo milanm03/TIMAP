@@ -1,0 +1,105 @@
+KOŠARKA — ZANIMLJIVI SKUPOVI PODATAKA ZA DOMAĆI 1
+Provera javnih izvora: 14.12.2026.
+
+Svi predlozi su sa Kaggle-a, jednog od sajtova dozvoljenih PDF zadatkom.
+Nijedan od njih nije pronađen u pregledanim lokalnim materijalima sa vežbi.
+Za domaći biramo numerički cilj i primenjujemo linearnu regresiju.
+Predviđanje pobednika je klasifikacija i ne bi bilo glavni zadatak ovog domaćeg.
+
+1. NBA PLAYERS — NAJLAKŠI I NAJPREGLEDNIJI IZBOR
+https://www.kaggle.com/datasets/justinas/nba-players-data
+
+Ideja teme: „Da li se uspešnost u skoku naredne sezone može predvideti iz
+fizičkih karakteristika i prethodnog učinka NBA igrača?“
+
+Skup sadrži podatke o igračima po sezonama, uključujući godine, visinu,
+težinu i statistiku učinka. Pre rada treba potvrditi kolone preuzete verzije.
+
+Predlog modela:
+- Cilj: prosečan broj skokova po utakmici u narednoj sezoni.
+- Ulazi: skokovi iz prethodne sezone, godine, visina, težina i broj nastupa
+  iz prethodne sezone, ako su dostupni u preuzetoj tabeli.
+- Povezati igrača iz sezone t sa njegovim podacima iz sezone t+1.
+- Porediti model sa jednostavnom procenom: isti prosek skokova kao prošle sezone.
+
+Zašto je zanimljivo: možemo da vidimo koliko prethodni učinak pomaže u
+predviđanju i da li visina i težina dodaju korisnu informaciju. Mogu se
+prikazati igrači čiji je napredak bio najveće iznenađenje za model.
+
+Obrada: proveriti identitet igrača, duplikate po sezoni i način evidentiranja
+trejdovanih igrača. Trening čine ranije sezone, test kasnije sezone.
+Ne koristiti statistiku naredne sezone kao ulaz. Igrači koji nisu igrali
+naredne sezone nemaju posmatrani cilj; to je ograničenje uzorka.
+
+Još jednostavnija varijanta iste teme:
+„Povezanost visine, težine i godina NBA igrača sa prosekom skokova.“
+Koristiti jednu sezonu i tumačiti rezultat kao analizu povezanosti, bez tvrdnje
+da fizičke karakteristike same određuju učinak.
+
+2. NBA PLAYER STATS AND SALARIES 2010–2025 — NAJZANIMLJIVIJA PRIČA
+https://www.kaggle.com/datasets/ratin21/nba-player-stats-and-salaries-2010-2025
+
+Ideja teme: „Koliko statistika NBA igrača objašnjava njegovu platu?“
+
+Skup objedinjuje statistike igrača i plate. Tačan broj redova, nazive kolona,
+jedinice plate i obuhvat sezona treba potvrditi posle preuzimanja.
+
+Predlog modela:
+- Cilj: godišnja plata igrača.
+- Ulazi: poeni, skokovi, asistencije, minutaža, godine i druge dostupne
+  statistike; konačan izbor zavisi od preuzete tabele.
+- Najjednostavniji pristup: izabrati jednu završenu sezonu sa dovoljno igrača.
+- Za više sezona: uzeti u obzir rast plata, npr. udeo u salary cap-u ako
+  obezbedimo i dokumentujemo dodatne podatke o salary cap-u.
+
+Zašto je zanimljivo: možemo prikazati ko ima veću ili manju platu od procene
+modela i koje statistike najviše doprinose proceni.
+
+Ograničenje: razlika između stvarne i procenjene plate nije dokaz da je igrač
+preplaćen ili potplaćen. Ugovori, povrede, iskustvo i tržište utiču na platu.
+Statistika iz iste sezone daje analizu povezanosti sa platom; za prognozu
+buduće plate treba koristiti samo informacije iz prethodnog perioda.
+Kod veoma asimetričnih plata razmotriti logaritamsku transformaciju cilja,
+ali evaluaciju prikazati i u dolarima. Proveriti višestruke redove za
+trejdovane igrače i nedostajuće plate.
+
+3. NBA GAMES DATA — NAJBOLJE AKO NAS ZANIMAJU UTAKMICE
+https://www.kaggle.com/datasets/nathanlauga/nba-games
+Repozitorijum autora sa postupkom prikupljanja:
+https://github.com/Nathanlauga/nba-data-scrapping
+
+Ideja teme: „Predviđanje broja poena domaćeg tima iz forme oba tima.“
+
+Skup sadrži istorijske utakmice i njihove statistike. Autor opisuje
+prikupljanje istorijskih mečeva od 2003. godine; konačan vremenski obuhvat
+treba proveriti u preuzetoj verziji.
+
+Predlog modela:
+- Cilj: broj poena domaćeg tima na utakmici.
+- Ulazi: prosek postignutih i primljenih poena oba tima u prethodnih pet
+  utakmica i broj dana odmora, izračunat iz datuma prethodne utakmice.
+- Napraviti proseke isključivo iz ranije odigranih utakmica.
+- Trenirati na ranijem periodu, proveriti rezultat na kasnijem.
+
+Zašto je zanimljivo: dobijamo razumljivu prognozu rezultata i možemo da
+vidimo da li forma i odmor pomažu u odnosu na običan istorijski prosek.
+
+Obrada je zahtevnija: sortiranje po datumu, računanje istorije po timu i
+provera duplikata. Šut, asistencije i skokovi iz utakmice koju predviđamo
+ne smeju biti ulazi jer pre početka utakmice još nisu poznati.
+
+MOJA PREPORUKA
+Ako želimo najlepšu priču za kratak izveštaj: predlog 2, statistika i plata.
+Ako želimo jednostavniju obradu i pregledan domaći: predlog 1, skokovi igrača.
+Ako želimo pravo predviđanje utakmica: predlog 3, uz više pripreme podataka.
+
+Za sva tri: LinearRegression, poređenje sa jednostavnim osnovnim modelom,
+MAE, RMSE i R² na izdvojenom test skupu; grafik stvarnih i procenjenih
+vrednosti i pregled reziduala. Rezultati još nisu izmereni.
+
+NAPOMENA O PROVERI
+Kaggle stranice su pronađene, ali njihov kompletan opis i tabele nisu bili
+čitljivi kroz alat za pregled veba. Zato nisu navedeni nepotvrđeni tačni
+brojevi redova niti garantovane performanse. Konačan izbor i skup prediktora
+potvrđujemo pregledom originalnih CSV fajlova nakon preuzimanja.
+U ovoj fazi sačuvani su predlozi; datasetovi nisu preuzeti.

@@ -1,0 +1,2 @@
+SSPL = 132.5316 -0.0013 * f -0.4057 * alpha -34.4694 * c +0.0980 * U_infinity -139.4603 * delta
+OLS koeficijenti su u originalnim jedinicama; zaokruženi samo za prikaz.

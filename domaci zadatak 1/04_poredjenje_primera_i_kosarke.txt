@@ -1,0 +1,172 @@
+POREĐENJE REŠENOG DOMAĆEG 1 I PREDLOG ZA KOŠARKU
+Datum: 14.12.2026.
+
+1. ŠTA JE PREGLEDANO I PROVERENO
+
+Pregledani su domaci1.py, domaci1.ipynb i AirfoilSelfNoise.csv iz dodatog
+projekta, podfolder Domaci1. Primer ima 1.503 reda, pet numeričkih ulaza
+(f, alpha, c, U_infinity, delta) i numerički cilj SSPL, nivo buke u dB.
+
+Pokrenute su funkcije load_data, train_models i self_check iz tog primera.
+Učitavanje, obuka i samoprovera prolaze u ovom okruženju. Dobijene metrike
+poklapaju se sa sačuvanim izlazima notebooka:
+- LinearRegression test: MAE 3,6724; RMSE 4,7041; R² 0,5583.
+- Ridge test: MAE 3,6769; RMSE 4,7068; R² 0,5578.
+Ridge je izabran prema trening unakrsnoj validaciji, iako je OLS na ovom
+testu neznatno bolji. Ne treba menjati izbor gledanjem test rezultata.
+
+Rezultati ove provere sačuvani su u provera_primer_domaci1/.
+Nisu ponovo izvršene funkcije za crtanje i dijagnostiku; njihova logika i
+sačuvani notebook izlazi su pregledani. Ceo projekat nije ovim testiran.
+
+2. ŠTA BI KOD NAS BILO NAJADEKVATNIJE
+
+Preporučeni dataset: NBA Players (Justinas, Kaggle).
+https://www.kaggle.com/datasets/justinas/nba-players-data
+
+Preporučena tema:
+„Procena prosečnog broja skokova NBA igrača na osnovu fizičkih karakteristika
+i sezonskog učinka primenom linearne regresije.“
+
+Ovaj izbor najviše liči na dostavljeni primer: jedna tabela, pet numeričkih
+ulaza i jedan numerički cilj. Nije potreban skup sa potpuno istim brojem
+redova kao Airfoil. PDF ne propisuje taj broj niti zahteva Ridge.
+
+Osnovna verzija koristi jednu završenu sezonu, sa jednim zapisom po igraču.
+Uzećemo najnoviju završenu sezonu koja postoji u stvarno preuzetoj verziji,
+bez tvrdnje da javne kopije imaju isti vremenski obuhvat.
+
+Predložene promenljive:
+  y = reb            prosečan broj skokova po utakmici
+  X1 = player_height visina igrača u cm
+  X2 = player_weight težina igrača u kg
+  X3 = age           godine igrača
+  X4 = pts           prosečan broj poena po utakmici
+  X5 = ast           prosečan broj asistencija po utakmici
+
+Značenje: procenjujemo sezonski prosek skokova iz poznatih karakteristika
+i drugih pokazatelja te sezone. To je analiza povezanosti i procena za
+izdvojene igrače, a ne prognoza pre početka sezone ili naredne utakmice.
+Poeni i asistencije služe kao pokazatelji uloge i učinka, ali nisu minutaža.
+U pregledanoj CSV šemi nema kolone za minutažu: ne treba je izmišljati.
+
+Zašto skokovi: cilj je razumljiv, ima jedinicu skokovi/utakmica i omogućava
+razgovor o fizičkim karakteristikama i ulozi igrača. Ne postoji jednostavna
+aritmetička jednakost koja iz ovih pet ulaza neposredno daje cilj.
+Model može grešiti zbog minutaže, pozicije i taktike koje ova verzija ne
+obuhvata. Kvalitet procene mora se izmeriti; dobar R² nije unapred garantovan.
+
+3. DIREKTNO PRESLIKAVANJE PRIMERA NA NAŠ RAD
+
+Element primera                   | Košarkaška verzija
+----------------------------------|-----------------------------------------
+AirfoilSelfNoise.csv               | all_seasons.csv, filtriran na jednu sezonu
+Jedan red = fizičko merenje        | Jedan red = igrač u izabranoj sezoni
+Pet fizičkih ulaza                | Visina, težina, godine, poeni, asistencije
+SSPL u dB                         | reb, prosek skokova po utakmici
+Provera fizičkih veličina         | Pozitivna visina/težina, nenegativni proseci
+Histogramski prikazi              | Raspodele skokova i pet ulaza
+Pearson korelaciona matrica        | Korelacije pet ulaza i skokova
+Odnos f i delta prema SSPL        | Odnos visine i poena prema skokovima
+Podela 80/20, random_state=42      | Ista podela za jednu sezonu i različite igrače
+OLS: LinearRegression             | Isti osnovni regresioni model
+StandardScaler + Ridge            | Isto opciono poređenje kroz Pipeline
+Petostruka trening CV             | Isto, ako broj validnih igrača to dozvoljava
+MAE, MSE, RMSE i R²               | Iste metrike, MAE/RMSE u skokovima/utakmica
+Jednačina SSPL = b0 + ...          | reb = b0 + b1*visina + ... + b5*asistencije
+Stvarno/predviđeno i reziduali     | Isti grafikoni, sa košarkaškim oznakama
+CSV rezultati i kratak rezime      | Isto, uz izveštaj od 1–2 strane iz PDF-a
+
+Korisna dopuna primeru: DummyRegressor koji predviđa trening prosek cilja.
+Tako vidimo da li regresija pomaže više nego stalna prognoza istog broja skokova.
+
+4. KAKVE KORELACIJE TREBA ISPITATI
+
+Ovde razlikujemo preslikavanje postupka iz primera i statističku korelaciju.
+Konkretni Pearson koeficijenti za košarku još nisu izračunati.
+
+Hipoteze za proveru, ne izmereni rezultati:
+- Visina i skokovi: očekujemo pozitivnu povezanost.
+- Težina i skokovi: moguća pozitivna povezanost povezana i sa pozicijom.
+- Poeni i skokovi: moguća povezanost zbog obima igre i uloge.
+- Asistencije i skokovi: smer nije unapred siguran zbog različitih pozicija.
+- Godine i skokovi: odnos možda nije linearan i ne mora biti snažan.
+- Visina i težina: mogu biti međusobno povezane; zato poređenje sa Ridge
+  modelom ima smisla, ali unapred ne znači da će Ridge biti bolji.
+
+Korelacije koje utiču na izbor prediktora računati na trening skupu.
+Ne birati ulaze prema korelacijama ili greškama na konačnom testu.
+U jednačini koeficijent visine opisuje promenu procene uz ostale ulaze
+nepromenjene; to nije dokaz da dodatni centimetar uzrokuje toliko skokova.
+
+5. PRIPREMA PODATAKA I GRANICE VAŽENJA
+
+- Izabrati sezonu pre analize rezultata, a zatim proveriti broj igrača.
+- Proveriti duplikate i više redova za istog igrača; trejdovane igrače ne
+  ostavljati automatski i u treningu i u testu kao nezavisne uzorke.
+- Ukloniti iz X ime, tim, tekstualne podatke i CSV indeks Unnamed: 0.
+- Proveriti numeričke tipove, nedostajuće i beskonačne vrednosti.
+- Ne tumačiti tekst Undrafted kao pokvaren zapis: draft kolone nisu naši ulazi.
+- Mali broj nastupa gp prijaviti; ako unapred biramo npr. gp >= 20, navesti
+  koliko je igrača isključeno i da zaključak važi za taj ograničen uzorak.
+  Prag 20 je moguća odluka za implementaciju, nije zahtev zadatka.
+- Ne koristiti oreb_pct i dreb_pct kao glavne ulaze u ovoj osnovnoj verziji:
+  to su bliski pokazatelji samog skakačkog učinka i menjaju smisao teme.
+- Ne koristiti cilj reb ili njegovu preimenovanu kopiju među ulazima.
+- Ne brisati visoke ili teške igrače samo zato što su ekstremni.
+- Standardizaciju i eventualnu imputaciju učiti unutar trening Pipeline-a.
+- Negativna predikcija skokova je moguća kod OLS; prijaviti je kao ograničenje,
+  bez tihog odsecanja vrednosti pre izračunavanja metrika.
+
+Ako kasnije koristimo više sezona, nećemo samo nasumično podeliti sve redove.
+Za prognozu buduće sezone potrebni su vremenska podela, ulazi iz prethodne
+sezone i vremenska validacija. Za procenu kod novih igrača koristimo podelu
+po igraču. Zbog jednostavnosti početna verzija ostaje na jednoj sezoni.
+
+6. ZAŠTO SADA NE BIH PRVO BIRAO PLATE ILI ISHODE UTAKMICA
+
+Plate jesu zanimljive, ali zahtevaju proveru ugovora, usklađivanje sezona i
+pažljivije tumačenje izrazito neujednačenih iznosa. Analiza više godina
+uvodi i promenu salary cap-a. To je dodatna obrada u odnosu na primer.
+
+Prognoza poena tima zahteva računanje prethodne forme bez korišćenja
+statistike buduće utakmice. Takođe je dobra tema, ali je priprema složenija.
+
+Zato za sličan obim, strukturu i lako objašnjiv domaći prednost sada ima
+NBA Players i procena proseka skokova. Ovo precizira raniju listu predloga
+na osnovu naknadno dodatog rešenog primera.
+
+7. KAKO BI IZGLEDALA PREDAJA
+
+Predlog buduće strukture, još nije implementirano:
+  kosarka_domaci1.py          učitavanje, analiza, modeli i evaluacija
+  kosarka_domaci1.ipynb       objašnjenja i pozivi istih funkcija
+  podaci/all_seasons.csv     izvorni dataset, uz naveden izvor i verziju
+  podaci/nba_izabrana_sezona.csv  tačni podaci korišćeni za model
+  outputs/                   tabele, grafikoni, jednačina i test predikcije
+  izvestaj.pdf               objašnjenje na 1–2 strane
+  requirements.txt          potrebne biblioteke i uputstvo za pokretanje
+
+Ne treba kopirati numeričke rezultate Airfoil primera. Naš zaključak se
+piše tek posle obuke na košarkaškim podacima. Airfoil greška u dB i naša
+greška u skokovima nisu direktno uporedive niti moramo dostići isti R².
+
+8. IZVORI I TRENUTNI STATUS
+
+Lokalni primer:
+tehnike-i-metode-analize-podataka-domaci-main/
+tehnike-i-metode-analize-podataka-domaci-main/Domaci1/
+
+Originalna stranica skupa:
+https://www.kaggle.com/datasets/justinas/nba-players-data
+
+Javna CSV kopija korišćena za proveru stvarnih naziva kolona kroz veb:
+https://raw.githubusercontent.com/Matan-Hodadov/nba-players-kaggle-project/master/data/all_seasons.csv
+Ovo je kopija drugog korisnika i nije garancija sadržaja najnovije Kaggle verzije.
+Potvrđene su navedene kolone, uključujući gp, pts, reb, ast i season.
+
+Završen je pregled primera, izvršna provera njegove obuke i konkretan izbor
+košarkaške teme. Direktno preuzimanje sa Kaggle-a iz lokalnog Python procesa
+nije uspelo zbog blokirane mrežne veze. Košarkaški CSV nije sačuvan lokalno;
+košarkaški modeli i numeričke korelacije još nisu izračunati. Ovo je analiza
+adekvatnosti i plan preslikavanja, a ne tvrdnja o već završenom domaćem.

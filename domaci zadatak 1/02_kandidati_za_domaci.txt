@@ -1,0 +1,67 @@
+KANDIDATI ZA DOMAĆI 1 — LINEARNA REGRESIJA
+Datum provere izvora: 14.12.2026.
+
+ZAHTEVI IZ PDF-a
+Izabrati javno dostupan skup koji nije korišćen na vežbama, prilagoditi ga po
+potrebi, primeniti linearnu regresiju i evaluirati regresionu jednačinu.
+Predaja: programski kod, podaci (ili link ako su preveliki) i objašnjenje
+rezultata od 1–2 strane. PDF ne propisuje minimalan broj redova ni atributa.
+Dozvoljeni izvori: UCI, Kaggle i DELVE; nije obavezno koristiti sva tri.
+
+1. COMBINED CYCLE POWER PLANT — PRVI PREDLOG
+   Izvor: https://archive.ics.uci.edu/dataset/294/combined+cycle+power+plant
+   Obim: 9.568 redova; 4 numerička ulaza; nema nedostajućih vrednosti prema UCI.
+   Ulazi: temperatura, izduvni vakuum, atmosferski pritisak i relativna vlažnost.
+   Cilj: neto električna snaga elektrane (PE/EP), u MW.
+   Zašto odgovara: jednostavna tabela, mali broj razumljivih prediktora i
+   kontinuiran cilj. Pogodan za poređenje proste i višestruke linearne regresije.
+   Priprema: učitati jedan originalni list iz XLSX datoteke; proveriti duplikate.
+   UCI daje pet izmešanih verzija istih podataka radi evaluacije: ne spajati ih
+   kao nezavisne uzorke jer bi nastalo curenje podataka između treninga i testa.
+   Procena pogodnosti je preporuka na osnovu strukture; model još nije treniran.
+
+2. ENERGY EFFICIENCY — DOBRA ALTERNATIVA
+   Izvor: https://archive.ics.uci.edu/dataset/242/energy+efficiency
+   Obim: 768 redova, 8 ulaza, 2 numerička cilja; bez nedostajućih vrednosti.
+   Ulazi: geometrija zgrade, orijentacija i karakteristike zastakljenja.
+   Predlog cilja: Y1 (Heating Load); alternativno Y2 (Cooling Load).
+   Zašto odgovara: mali i pregledan skup, jasan problem i laka interpretacija.
+   Priprema: izabrati jedan cilj; drugi ne koristiti kao prediktor za osnovni
+   model. Razmotriti kategorijsko kodiranje orijentacije i rasporeda stakla.
+   Proveriti međuzavisnost geometrijskih atributa pre tumačenja koeficijenata.
+   Podaci su simulirani; to navesti u objašnjenju rezultata.
+
+3. CONCRETE COMPRESSIVE STRENGTH — ZANIMLJIVA ALTERNATIVA
+   Izvor: https://archive.ics.uci.edu/dataset/165/concrete+compressive+strength
+   Obim: 1.030 redova, 8 numeričkih ulaza; bez nedostajućih vrednosti.
+   Ulazi: količine sastojaka betona i starost uzorka.
+   Cilj: pritisna čvrstoća betona u MPa.
+   Zašto odgovara: jasne fizičke veličine i kontinuiran cilj.
+   Ograničenje: UCI izričito opisuje odnos kao veoma nelinearan, pa osnovna
+   linearna regresija može imati slabije rezultate. To treba analizirati kroz
+   greške i reziduale, a ne unapred obećavati visoku tačnost.
+
+4. CENSUS-HOUSE — REZERVA SA DELVE SAJTA
+   Izvor: https://www.cs.toronto.edu/~delve/data/census-house/desc.html
+   Katalog: https://www.cs.toronto.edu/~delve/data/datasets.html
+   Obim prema DELVE: 22.784 primera, 139 atributa i 4 prototaska.
+   Cilj: medijalna cena kuća u manjoj popisnoj oblasti.
+   Može se koristiti za regresiju, ali je obrada obimnija i dokumentacija
+   navodi probleme sa značenjem pojedinih atributa. Zato nije prvi izbor.
+
+PREPORUKA ZA NASTAVAK
+Početi skupom Combined Cycle Power Plant. Nije pronađen u lokalnim vežbama
+i njegova struktura dobro odgovara traženom zadatku. Energy Efficiency je
+drugi izbor ako želimo manji skup i temu energetske efikasnosti zgrada.
+
+PLAN KASNIJE IMPLEMENTACIJE
+- Sačuvati originalne podatke i izvor; proveriti tipove, praznine i duplikate.
+- Odvojiti test podatke pre prilagođavanja modela i transformacija.
+- Uporediti LinearRegression sa predviđanjem proseka ciljne promenljive.
+- Prikazati MAE, RMSE i R² na test skupu i proveriti reziduale.
+- Ako se bira model/prediktori, koristiti validaciju na trening delu.
+- Sačuvati kod, korišćene podatke i objašnjenje na 1–2 strane.
+
+STATUS
+Završena je provera zadatka, popis vežbi i izbor kandidata sa javnih izvora.
+Kandidati još nisu preuzeti, modeli nisu trenirani i nema izmerenih performansi.

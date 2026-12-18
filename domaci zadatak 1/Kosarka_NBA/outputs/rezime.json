@@ -1,0 +1,9 @@
+{
+  "sezona": "2022-23",
+  "broj_igraca": 539,
+  "trening": 431,
+  "test": 108,
+  "izabran_model": "Ridge",
+  "original_csv_sha256": "993129eeb859a053103d3db24cc85da7350a389de324e2f0345eed8656d8c096",
+  "samoprovera": "uspešna"
+}

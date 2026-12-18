@@ -1,0 +1,44 @@
+DOMAĆI 1 — KOŠARKA / NBA
+
+Tema: procena prosečnog broja skokova NBA igrača primenom linearne regresije.
+Sezona: 2022/23, najnovija u preuzetom datasetu.
+Ulazi: visina, težina, godine, prosek poena, prosek asistencija.
+Cilj: reb, prosečni skokovi po utakmici iste sezone.
+
+POKRETANJE
+1. Potreban je Python 3.10 ili noviji.
+2. Iz ovog foldera instalirati biblioteke:
+   python -m pip install -r requirements.txt
+3. Pokrenuti:
+   python kosarka_domaci1.py
+
+Kod radi i ako mu se prosledi puna putanja iz drugog radnog foldera.
+Nije potreban internet pri analizi: originalni podaci su već uključeni.
+Grafikoni se čuvaju u outputs/, bez otvaranja prozora.
+
+NOTEBOOK
+kosarka_domaci1.ipynb sadrži objašnjenja, izvršene ćelije, izlaze i slike.
+Može se čitati u VS Code-u ili Jupyter-u. Za ponovno interaktivno izvršavanje
+potrebno je i odgovarajuće Jupyter/ipykernel okruženje.
+pripremi_notebook.py je dodatna skripta koja ponovo izvršava ćelije i pravi
+notebook bez Jupyter zavisnosti; koristi iste funkcije kao glavni program.
+
+FAJLOVI ZA PREDAJU
+- kosarka_domaci1.py i kosarka_domaci1.ipynb: kod i objašnjenja.
+- podaci/all_seasons.csv: izvorna tabela.
+- podaci/nba_izabrana_sezona.csv: tačan podskup korišćen za model.
+- izvestaj.pdf: traženi izveštaj od dve strane.
+- izvestaj.txt: isti tekst za Notepad.
+- outputs/: korelacije, metrike, jednačina, grafikoni, predikcije i podela.
+- requirements.txt i ovaj fajl: zavisnosti i pokretanje.
+- podaci/IZVOR.txt: poreklo podataka.
+
+VAŽNO ZA TUMAČENJE
+Ovo je procena učinka iste sezone, ne predviđanje buduće utakmice.
+Nema pragova koji bi izbacivali slabo aktivne igrače: zadržano je svih 539.
+Podela je 431 trening / 108 test, random_state=42. Između skupova nema
+ponovljenih igrača. Petostruka validacija i biranje Ridge alpha koriste
+samo trening. Test se ne koristi za podešavanje modela.
+Samoprovera proverava razdvojenost igrača, broj zapisa i ponovo računa metrike.
+Prikazani koeficijenti su zaokruženi; CSV metrike čuvaju precizne vrednosti.
+Kod pri ponovnom pokretanju obnavlja izvedene rezultate u ovom folderu.

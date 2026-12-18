@@ -1,0 +1,60 @@
+SKUPOVI PODATAKA KORIŠĆENI NA VEŽBAMA — NE KORISTITI ZA DOMAĆI
+Pregled lokalnih Python i CSV fajlova i izvora: 14.12.2026.
+
+1. Abalone — UCI
+   https://archive.ics.uci.edu/dataset/1/abalone
+   Vežba: 03.Linearna regresija; linearna_regresija.py i multivarijabilna_regresija.py.
+   Lokalni fajl: abalone.csv; 4.177 redova, 8 ulaznih atributa i cilj Rings.
+   Predviđanje broja prstenova, povezanog sa starošću školjke.
+   Postoji i u DELVE katalogu; promena sajta ne čini ga novim skupom.
+
+2. Travel Reviews (TripAdvisor) — UCI
+   https://archive.ics.uci.edu/dataset/484/travel+reviews
+   Vežba: 04.Klasterizacija; kmeans_klasterizacija.py i hijerarhijska_klasterizacija.py.
+   tripadvisor_review_FULL.csv: 980 redova; tripadvisor_review.csv: 50 redova.
+   ID korisnika i 10 kategorija ocena. Obe lokalne verzije pripadaju istom skupu.
+
+3. Wine Quality, crveno vino — UCI, prilagođena verzija
+   https://archive.ics.uci.edu/dataset/186/wine+quality
+   Vežba: 05.Stabla odlucivanja; stabla_odlucivanja.py.
+   Lokalni fajl: wine.csv; 1.599 redova i 12 kolona.
+   Lokalni cilj quality ima oznake good/bad, za razliku od numeričkog izvornog cilja.
+   Identifikacija na osnovu kolona, broja redova i početnih vrednosti.
+   Ovo nije zaseban UCI skup Wine za određivanje porekla vina.
+   Za domaći izbegavati i druge varijante ovog skupa.
+
+4. Breast Cancer Wisconsin (Diagnostic) — UCI / scikit-learn
+   https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic
+   Vežba: 06.SVM i Naive Bayes; SVM.py, poziv load_breast_cancer().
+   569 uzoraka i 30 ulaznih atributa; klasifikacija tumora.
+   Podaci se učitavaju iz biblioteke, zato nema lokalnog CSV fajla.
+
+5. Social Network Ads — Kaggle
+   https://www.kaggle.com/datasets/akram24/social-network-ads
+   Vežba: 06.SVM i Naive Bayes; naive_bayes.py.
+   Lokalni fajl: Social_Network_Ads.csv; 400 redova, 5 kolona:
+   User ID, Gender, Age, EstimatedSalary, Purchased.
+   Kaggle link je javna kopija istog tipa skupa; tačno poreklo lokalne kopije
+   nije navedeno u skripti i nije potvrđeno poređenjem svih redova.
+
+6. Online Retail — UCI, lokalna skraćena verzija
+   https://archive.ics.uci.edu/dataset/352/online+retail
+   Vežba: 07.Asocijativna analiza; asocijativna_analiza.py.
+   Lokalni fajl: OnlineRetail.csv; 167.959 redova i 8 kolona.
+   Izvorni UCI skup ima 541.909 redova; lokalna verzija je manja.
+   Transakcije prodavnice; identifikacija po kolonama i početnim transakcijama.
+
+7. Iris — UCI / scikit-learn
+   https://archive.ics.uci.edu/dataset/53/iris
+   Vežba: 02.Preprocesiranje; 08_PCA.py, poziv datasets.load_iris().
+   150 uzoraka, 4 merena atributa i 3 klase cveta.
+
+DODATNI PRIMERI
+U preprocesiranju postoje ručno zadate male matrice i sintetički skup dobijen
+pozivom make_classification(random_state=42). To nisu preuzeti javni datasetovi.
+Primeri vizualizacije takođe nisu razlog da se sintetičke matrice predstavljaju
+kao preuzeti skupovi podataka.
+
+ZAKLJUČAK
+Za izbor domaćeg isključiti svih sedam navedenih skupova, uključujući njihove
+preimenovane, skraćene i ponovo objavljene kopije na drugim sajtovima.

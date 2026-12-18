@@ -1,0 +1,1 @@
+Potpuno duplirani redovi: 0. Duplikati se zadržavaju jer bez identifikatora merenja nije opravdano smatrati ih greškom. Proveravaju se pozitivne fizičke veličine i |alpha| <= 180. SSPL u dB nema univerzalnu granicu nula. Ekstremi se ne brišu automatski.
