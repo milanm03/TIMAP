@@ -1,0 +1,33 @@
+﻿Košarka: procena proseka skokova NBA igrača
+
+1. Podaci i cilj
+Korišćen je javni Kaggle skup NBA Players (Justinas), preuzet 14.12.2026. Original ima 12.844 zapisa. Izabrana je najnovija dostupna sezona 2022-23, sa 539 igrača. Jedan red predstavlja jednog igrača u toj sezoni. Cilj reb je prosečan broj skokova po utakmici. Ulazi su visina (cm), težina (kg), godine, prosečni poeni i asistencije po utakmici. Ovo je procena sezonskog učinka iz podataka iste sezone, a ne prognoza buduće sezone.
+
+2. Priprema i analiza
+U odabranim numeričkim kolonama nema praznih, nenumeričkih ni beskonačnih vrednosti; nema ponovljenih imena u izabranoj sezoni. Zadržano je svih 539 igrača, uključujući 103 sa manje od 20 nastupa; njihovi proseci su manje stabilni. CSV indeks, ime i tim nisu prediktori. Ekstremni igrači nisu automatski uklanjani.
+
+Korelacije su računate samo na trening delu. Pearson r sa skokovima iznosi: visina 0.484, težina 0.473, godine 0.086, poeni 0.627, asistencije 0.384. To su povezanosti, bez zaključka o uzročnosti. Povezanost visine i težine može otežati zasebno tumačenje koeficijenata.
+
+3. Modeliranje
+Podela je 80/20, random_state=42: 431 igrača za trening i 108 za test, bez preklapanja igrača. Pet ulaza unapred je zadato. Osnovni model je LinearRegression (OLS). Poređen je sa stalnim trening prosekom (DummyRegressor) i Ridge modelom. Ridge koristi StandardScaler unutar Pipeline-a i petostruke trening validacije; alpha se bira iz 33 vrednosti od 0,0001 do 10.000. Model se bira po CV RMSE pre pregleda testa. Najbolji prema tom kriterijumu: Ridge.
+
+Izvor: https://www.kaggle.com/datasets/justinas/nba-players-data
+
+Rezultati, jednačina i ograničenja
+
+4. Rezultati na izdvojenom testu
+Model                         MAE       RMSE       R²
+Trening prosek             1.599      2.183      -0.000
+LinearRegression          1.115      1.440      0.565
+Ridge                         1.108      1.432      0.569
+
+MAE i RMSE izraženi su u skokovima po utakmici. OLS smanjuje RMSE za 34.0% u odnosu na stalni trening prosek. Njegova prosečna apsolutna greška je 1.12 skokova po utakmici. R²=0.565 opisuje poboljšanje prema varijaciji cilja u test skupu; nije procenat tačno pogođenih igrača.
+
+5. Regresiona jednačina (originalne jedinice)
+reb = -25.752188 +0.116020*player_height +0.046855*player_weight -0.016402*age +0.167856*pts +0.240238*ast
+Koeficijenti su zaokruženi samo za prikaz. Svaki koeficijent opisuje promenu procene pri promeni jednog ulaza uz ostale nepromenjene. Koeficijenti različitih jedinica ne porede se direktno kao mere važnosti.
+
+6. Dijagnostika i ograničenja
+U 03_Rezultati/Grafikoni/ su grafikoni stvarnih i procenjenih vrednosti, raspodele reziduala i reziduali prema proceni. Za OLS je broj negativnih test procena 2, a najveća apsolutna test greška 4.23. Predikcije nisu odsecane na nulu pre evaluacije. Grafička dijagnostika ne dokazuje linearnost ili konstantnu varijansu.
+
+Nisu obuhvaćeni minutaža, pozicija i taktika, koji mogu uticati na skokove. Poeni i asistencije iste sezone nisu poznati pre njenog završetka. Rezultat važi za procenu izdvojenih igrača unutar izabrane sezone; za buduće sezone potrebna je vremenska validacija. Ridge ograničava koeficijente, ali ne rešava nelinearnost. CV rezultat najbolje alpha može biti optimističan zbog pretrage; test ostaje zasebna procena. Sačuvani CSV fajlovi omogućavaju proveru metrika i podele.

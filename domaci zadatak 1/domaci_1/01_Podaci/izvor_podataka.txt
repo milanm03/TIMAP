@@ -1,0 +1,19 @@
+Naziv: NBA Players
+Autor Kaggle skupa: Justinas
+Stranica: https://www.kaggle.com/datasets/justinas/nba-players-data
+Preuzimanje: https://www.kaggle.com/api/v1/datasets/download/justinas/nba-players-data
+Datum preuzimanja: 14.12.2026.
+
+Originalna arhiva izvorni_dataset.zip i izvučeni all_seasons.csv su sačuvani.
+CSV ima 12.844 reda i 22 kolone (uključujući izvorni CSV indeks).
+Preuzeto direktno sa Kaggle-a; nije korišćena ranije pregledana GitHub kopija.
+Kontrolni SHA-256 CSV-a nalazi se u 03_Rezultati/Tabele/rezime.json.
+
+Za analizu je izabrana sezona 2022-23 sa 539 zapisa: jedan po igraču.
+nba_izabrana_sezona.csv nastaje automatski iz izvornog CSV-a.
+Sadrži ime, sezonu, gp, pet ulaza i cilj; izvorni indeks nije prediktor.
+Statistike pts, ast i reb su sezonski proseci po utakmici; nisu ukupni zbirovi.
+Izvorni podaci nisu ručno menjani. Analiza ne zahteva API ključ.
+
+Kaggle stranica je merodavna za metapodatke i uslove korišćenja;
+ovde se ne uvodi niti tvrdi dodatna licenca nad izvornim podacima.

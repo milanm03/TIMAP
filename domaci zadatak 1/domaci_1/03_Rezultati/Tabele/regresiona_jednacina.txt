@@ -1,0 +1,2 @@
+reb = -25.752188 +0.116020*player_height +0.046855*player_weight -0.016402*age +0.167856*pts +0.240238*ast
+Koeficijenti su u originalnim jedinicama; samo prikaz je zaokružen.
