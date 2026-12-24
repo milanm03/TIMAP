@@ -1,4 +1,4 @@
-﻿import fitz,json,io,contextlib,base64,os
+﻿import json,io,contextlib,base64,os
 from pathlib import Path
 os.environ["LOKY_MAX_CPU_COUNT"]="2"
 import matplotlib

@@ -1,82 +1,57 @@
-﻿import fitz
-from pathlib import Path
-navy=(.06,.16,.26)
-teal=(.01,.39,.38)
-def txt(x,y,w,h,s,size=11,b=False,c=navy):
-    r=p.insert_textbox((x,y,x+w,y+h),s,fontname="BoldA" if b else "RegA",fontsize=size,color=c,lineheight=1.32)
-    assert r>=0,(s[:25],r)
-def page(title):
-    global p,y
-    p=d.new_page(width=595,height=842)
-    for name,file in [('RegA','arial'),('BoldA','arialbd')]:
-        p.insert_font(fontname=name,fontfile='C:/Windows/Fonts/'+file+'.ttf')
-    txt(40,28,515,20,'TIMAP    /    DOMAĆI  04                                SVM    •    INTERNET PRODAVNICA',10,True,teal)
-    txt(40,60,520,40,title,22,True)
-    p.draw_line((40,790),(555,790),color=teal)
-    txt(40,802,510,20,label,9,True,teal)
-    txt(530,802,40,20,'%02d'%len(d),9,True)
-    y=110
-def block(title,s):
-    global y
-    txt(40,y,515,25,title,13,True,teal)
-    y+=25
-    r=p.insert_textbox((40,y,555,782),s,fontname='RegA',fontsize=11.4,color=navy,lineheight=1.34)
-    assert r>=0,(title,r)
-    y=782-r+16
-def pic(name,h):
-    global y
-    assert y+h<790,(name,y)
-    p.insert_image((40,y,555,y+h),filename='03_Rezultati/Grafikoni/'+name+'.png')
-    y+=h+12
-def table(rows):
-    global y
-    for i,row in enumerate(rows):
-        p.draw_rect((40,y,555,y+24),fill=navy if not i else (.92,.96,.96) if i%2 else (.97,.98,.99),width=0)
-        for x,s in zip([49,174,233,304,386,477],row.split('|')):
-            txt(x,y+5,123,19,s,10,not i,(1,1,1) if not i else navy)
-        y+=24
-    y+=13
-def finish(name):
-    d.subset_fonts()
-    d.save('04_Dokumentacija/'+name+'.pdf',garbage=4,deflate=True)
-    d.close()
-label='KLASIFIKACIJA POSETA    /    IZVEŠTAJ'
-d=fitz.open()
-page('Kupovina u internet prodavnici')
-block('Cilj analize','Može li se na osnovu ponašanja posetioca prepoznati sesija koja se završila kupovinom? Ciljna promenljiva Revenue ima dve vrednosti. Klasa 1 označava kupovinu, a klasa 0 posetu bez kupovine.')
-block('Podaci i priprema','Skup Online Shoppers Purchasing Intention (UCI, 2018) sadrži 12.330 sesija i 17 ulaznih atributa. Nema nedostajućih vrednosti. Uklonjeno je 125 identičnih ponavljanja da se isti zapisi ne bi pojavili u oba dela skupa. Time su možda izostavljene i različite posete istog ponašanja.')
-pic('klase',144)
-block('Podela i transformacije','Od 12.205 sesija, 9.764 su korišćene za obuku, a 2.441 za test. Stratifikacijom je očuvan udeo kupovina od oko 15,6%. Deset numeričkih atributa je standardizovano. Mesec, operativni sistem, pregledač, region, izvor posete i tip posetioca kodirani su zasebnim binarnim kolonama. Weekend je već binaran. Transformacije se u svakom koraku uče samo na podacima za obuku.')
-block('Izbor SVM modela','RBF jezgro omogućava nelinearnu granicu između klasa. GridSearchCV poredi osam kombinacija parametara C (1 ili 10), gamma (scale ili 0,01) i težina klasa (jednake ili uravnotežene). Kriterijum je prosečna F1 mera za kupovine u trostrukoj stratifikovanoj unakrsnoj validaciji. Ona uzima u obzir i propuštene kupovine i lažne najave kupovine.')
-page('Rezultati na test skupu')
-block('Koji model bolje prepoznaje kupovine?','Najveći prosečan F1 u validaciji iznosio je 0,653 za C = 10, gamma = 0,01 i uravnotežene težine klasa. Osnovni model koristi C = 1, gamma = scale i jednake težine. Oba modela ocenjena su na istim sesijama koje nisu učestvovale u izboru parametara.')
-table(['Model|Tačnost|Preciznost|Odziv|F1|ROC AUC','Osnovni SVM|0,896|0,738|0,516|0,607|0,874','Odabrani SVM|0,872|0,567|0,772|0,654|0,904'])
-pic('matrice',195)
-block('Šta se promenilo?','Osnovni model prepoznaje 197 od 382 kupovine, a odabrani 295. Broj propuštenih kupovina smanjen je sa 185 na 87. Istovremeno, broj pogrešnih najava kupovine raste sa 70 na 225. Zbog toga je tačnost pala sa 89,55% na 87,22%, dok je F1 porastao sa 0,607 na 0,654.')
-block('Zaključak i ograničenja','Prema unapred izabranoj F1 meri prednost ima odabrani SVM. Ako je svaka pogrešna najava skupa, veća preciznost osnovnog modela može biti važnija. Analiza koristi podatke o celoj sesiji, uključujući trajanje posete i vrednost stranica (PageValues). Za procenu tokom posete trebalo bi koristiti samo tada dostupne podatke i proveriti da li je PageValues izračunat isključivo iz ranijih transakcija.')
-finish('Izvestaj_za_predaju')
-label='KLASIFIKACIJA POSETA    /    PRIPREMA ZA ODBRANU'
-d=fitz.open()
-page('Kako objasniti postupak')
-block('Uvod za usmeno izlaganje','Analizirao sam posete internet prodavnici. Za svaku posetu poznat je ishod, pa je ovo nadgledano učenje sa dve klase. Cilj mi je bio da prepoznam što više kupovina uz prihvatljiv broj pogrešnih najava. Zato sam modele uporedio pomoću F1 mere.')
-block('Kako radi SVM?','SVM traži granicu koja razdvaja klase uz što širu marginu. Potporni vektori su primeri koji određuju tu granicu. RBF jezgro meri sličnost na osnovu rastojanja i omogućava zakrivljenu granicu u izvornom prostoru atributa.')
-block('Čemu služe parametri?','Veće C povećava kaznu za kršenje margine. Veća gamma sužava oblast uticaja pojedinačnog primera. Opcija balanced povećava težinu grešaka na ređoj klasi. Izbor je C = 10, gamma = 0,01 i balanced. Menjana su tri parametra, pa se poboljšanje ne može pripisati samo jednom.')
-block('Zašto standardizacija i kodiranje?','Trajanje u sekundama može brojčano dominirati nad stopom izlaska. StandardScaler oduzima srednju vrednost i deli standardnom devijacijom. Oznake pregledača nemaju prirodan redosled, pa OneHotEncoder pravi posebnu kolonu za svaku kategoriju.')
-block('Kako je sačuvan nezavisan test?','Najpre je odvojeno 20% primera. Preostalih 80% podeljeno je na tri dela. Svaka kombinacija trenira se na dva dela i ocenjuje na trećem, tri puta. Pipeline ponovo uči transformacije pri svakoj podeli. Posle 24 provere najbolja kombinacija obučena je na svih 9.764 primera za obuku.')
-page('Kako čitati rezultate')
-pic('matrice',175)
-block('Gde se vide greške?','Redovi su stvarni ishodi, a kolone predviđanja. U desnoj matrici gore levo su 1.834 ispravno prepoznate posete bez kupovine. Gore desno je 225 lažnih najava. Dole levo je 87 propuštenih kupovina, a dole desno 295 prepoznatih.')
-block('Kako se dobijaju mere?','Preciznost = 295 / (295 + 225) = 56,73%. Odziv = 295 / (295 + 87) = 77,23%. F1 je harmonijska sredina preciznosti i odziva, odnosno 590 / (590 + 225 + 87) = 0,654. Stalnim predviđanjem klase 0 dobili bismo 84,35% tačnosti i propustili sve kupovine.')
-pic('krive',163)
-block('Kako tumačiti krive?','Spuštanjem praga obično se povećavaju i odziv i broj lažnih najava. ROC AUC od 0,904 znači da model rangira slučajnu kupovinu iznad slučajne posete bez kupovine u oko 90,4% parova, uz pola boda za izjednačenja.')
-finish('Priprema_za_odbranu')
-label='USMENO IZLAGANJE    /    OKO 2 MINUTA'
-d=fitz.open()
-page('Kako sam prepoznao posete sa kupovinom')
-block('Šta sam želeo da saznam?','Ispitao sam da li na osnovu ponašanja posetioca, recimo broja pregledanih proizvoda i vremena provedenog na tim stranicama, mogu da prepoznam posetu koja se završila kupovinom. Za svaku posetu već znam ishod. Promenljiva Revenue je 1 za kupovinu i 0 za posetu bez kupovine. Zato je ovo binarna klasifikacija.')
-block('Kako sam pripremio podatke?','Od 12.330 zapisa uklonio sam 125 duplikata. Za obuku sam izdvojio 80% podataka, a za test 20%. U oba dela sam zadržao približno isti udeo kupovina, oko 15,6%. Brojčane podatke sam standardizovao da sekunde ne bi imale prevelik uticaj na rastojanje između poseta. Za svaku kategoriju, recimo svaki tip pregledača, napravio sam posebnu kolonu sa vrednostima 0 i 1.')
-block('Kako radi SVM?','SVM traži granicu između dve klase uz što širi razmak, koji se zove margina. Primeri koji određuju položaj granice zovu se potporni vektori. Koristio sam RBF jezgro jer ono meri sličnost poseta na osnovu rastojanja i omogućava da granica bude zakrivljena.')
-block('Kako sam izabrao model?','Čak i ako bih za svaku posetu rekao da nema kupovine, bio bih u pravu oko 84% vremena, a propustio bih sve kupovine. Zato sam koristio F1 meru koja povezuje preciznost i odziv. Na podacima za obuku uporedio sam osam kombinacija parametara. Svaki put sam model obučavao na dva od tri dela, a proveravao na preostalom. Svaki deo je jednom služio za proveru. Parametar C određuje koliko se kažnjava kršenje margine, a gamma koliko daleko se prostire uticaj jednog primera. Većom težinom za kupovine povećao sam kaznu za propuštenu kupovinu.')
-block('Šta pokazuju rezultati na testu?','Najbolji prosečan F1 u proveri dobio sam za C = 10, gamma = 0,01 i veće težine za ređu klasu. Na testu je taj model prepoznao 295 od 382 stvarne kupovine. To je odziv od 77,2%. Od 520 poseta koje je označio kao kupovine, zaista ih se 295 završilo kupovinom. To je preciznost od 56,7%.')
-block('Šta zaključujem?','U odnosu na osnovni model prepoznao sam 98 kupovina više, uz 155 dodatnih lažnih najava. F1 je porastao sa 0,607 na 0,654. Izabrao bih ovaj model kad je važno propustiti što manje kupovina. Pošto sam koristio podatke o celoj poseti, za predviđanje tokom posete morao bih da ponovim analizu samo sa podacima dostupnim u tom trenutku.')
-finish('Govor_za_odbranu')
+﻿from pathlib import Path
+import fitz
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / '04_Dokumentacija'
+metrics = pd.read_csv(ROOT / '03_Rezultati/Tabele/metrike.csv', index_col=0)
+selection = pd.read_csv(ROOT / '03_Rezultati/Tabele/izbor_modela.csv', index_col=0)
+pred = pd.read_csv(ROOT / '03_Rezultati/Tabele/predikcije.csv', index_col=0)
+navy = (.06, .16, .26)
+
+def page(doc, title, paragraphs):
+    p = doc.new_page(width=595, height=842)
+    for name, file in [('Regular', 'arial'), ('Bold', 'arialbd')]:
+        p.insert_font(fontname=name, fontfile='C:/Windows/Fonts/'+file+'.ttf')
+    p.insert_text((40, 45), title, fontname='Bold', fontsize=19, color=navy)
+    y = 75
+    for heading, body in paragraphs:
+        p.insert_text((40, y), heading, fontname='Bold', fontsize=12, color=navy)
+        y += 12
+        available = p.insert_textbox((40, y, 555, 790), body, fontname='Regular', fontsize=11, lineheight=1.25)
+        assert available >= 0, heading
+        y = 790 - available + 23
+    return p
+
+def save(doc, name):
+    doc.subset_fonts()
+    doc.save(OUT / (name+'.pdf'), garbage=4, deflate=True)
+    doc.close()
+
+lines=[]
+for name, row in metrics.iterrows():
+    lines.append(f'{name}: tačnost {row.iloc[0]:.4f}; preciznost {row.iloc[1]:.4f}; odziv {row.iloc[2]:.4f}; F1 {row.iloc[3]:.4f}; ROC AUC {row.iloc[4]:.4f}.')
+cv_winner = selection['CV F1'].idxmax()
+test_winner = metrics['F1'].idxmax()
+params='\n'.join(f'{name}: CV F1 = {row["CV F1"]:.4f}; {row["Parametri"].replace("model__", "")}' for name,row in selection.iterrows())
+intro=[
+('Zadatak i podaci', 'Porede se SVM, Naivni Bajes i logistička regresija za prepoznavanje kupovine tokom posete internet prodavnici. Online Shoppers Purchasing Intention (UCI, 2018) ima 12.330 sesija, 17 ulaznih atributa i cilj Revenue: 1 označava kupovinu. CSV i izvorni link priloženi su u 01_Podaci. Izvor: https://doi.org/10.24432/C5F88Q.'),
+('Priprema i nezavisan test', 'Nema nedostajućih vrednosti. Uklonjeno je 125 identičnih ponavljanja, pa ostaje 12.205 sesija. Stratifikovana podela sa random_state=42 daje 9.764 primera za obuku i 2.441 za test. Kupovine čine oko 15,6% podataka. Deset numeričkih atributa je standardizovano, šest kategorijskih one-hot kodirano, a Weekend ostaje binaran. Pipeline uči transformacije samo iz trening dela svakog preklopa.'),
+('Modeli i izbor parametara', 'SVM koristi RBF jezgro. GaussianNB predstavlja Naivni Bajes: pretpostavlja uslovnu nezavisnost atributa i normalnu raspodelu po atributu unutar klase. Za binarne one-hot kolone normalnost je aproksimacija. Logistička regresija modeluje verovatnoću kupovine preko linearne funkcije atributa i logističke funkcije. Sva tri modela koriste istu trostruku stratifikovanu validaciju i F1 pozitivne klase. Test se ne koristi za izbor parametara.'),
+('Izabrani parametri i validacija', params)]
+results=[('Mere na istom test skupu', '\n\n'.join(lines)),
+('Tumačenje poređenja', f'Najveći prosečan F1 u validaciji ima {cv_winner}; to je izbor pre uvida u test. Najveći F1 na izdvojenom testu ima {test_winner}. F1 povezuje preciznost (udeo stvarnih kupovina među najavljenim) i odziv (udeo pronađenih kupovina). Viša tačnost sama po sebi nije dovoljna: stalno predviđanje klase 0 daje oko 84,35% tačnosti, uz F1 = 0. Krive i matrice za sva tri modela priložene su u 03_Rezultati/Grafikoni.'),
+('Ograničenja i zaključak', 'Poređenje važi za ovu podelu i ispitane parametre; nije dokaz opšte nadmoći jednog algoritma. Različite porodice imaju različite pretpostavke i broj kombinacija. Povezani atributi mogu otežati rad Naivnog Bajesa. F1 je izabran zbog manjinske klase kupovina. Konačan izbor u primeni zavisi i od cene propuštenih kupovina i lažnih najava. Koriste se podaci o celoj sesiji, uključujući PageValues: za prognozu tokom posete potrebno je ograničiti ulaze na tada dostupne podatke i proveriti poreklo PageValues.')]
+d=fitz.open(); page(d,'Klasifikacija poseta internet prodavnici',intro); page(d,'Poređenje rezultata i zaključak',results); save(d,'Izvestaj_za_predaju')
+d=fitz.open(); page(d,'Priprema za odbranu',[
+('Šta je predmet zadatka?', 'Nadgledana binarna klasifikacija: iz opisa sesije predviđamo Revenue. Obavezno objasniti sva tri klasifikatora i poređenje na istom testu.'),
+('Kako rade tri algoritma?', 'SVM traži granicu sa širokom marginom; RBF omogućava nelinearnost. C reguliše kaznu za greške, gamma domet uticaja primera. Naivni Bajes primenjuje Bajesovu formulu uz pretpostavku uslovne nezavisnosti; GaussianNB procenjuje srednje vrednosti i varijanse. var_smoothing stabilizuje račun. Logistička regresija koristi sigmoid linearne kombinacije ulaza; C upravlja regularizacijom, a class_weight težinama klasa.'),
+('Kako sprečavamo curenje podataka?', 'Test je izdvojen pre podešavanja. GridSearchCV u svakom od tri preklopa ponovo obučava i pripremu i model. Konačan model se ponovo obučava na celom trening skupu. Svi modeli dobijaju iste trening i test primere.'),
+('Kako čitamo mere i matrice?', 'Redovi matrice su stvarne klase, kolone predviđene; redosled je bez kupovine pa kupovina. Preciznost = TP/(TP+FP), odziv = TP/(TP+FN), F1 = 2TP/(2TP+FP+FN). ROC AUC koristi decision_function za SVM i logističku regresiju, a verovatnoću klase 1 za Naivni Bajes.'),
+('Šta su rezultati?', '\n'.join(lines))]); save(d,'Priprema_za_odbranu')
+d=fitz.open(); page(d,'Govor za odbranu',[
+('Cilj i priprema', 'Analizirao sam da li se poseta internet prodavnici završava kupovinom. Uzeo sam javno dostupan UCI skup sa 12.330 sesija. Uklonio sam 125 duplikata i izdvojio 20% podataka za nezavisan test. Numeričke atribute sam standardizovao, a kategorijske kodirao binarnim kolonama.'),
+('Postupak', 'Uporedio sam tri obavezna algoritma: SVM sa RBF jezgrom, Gaussov Naivni Bajes i logističku regresiju. Parametre sam birao samo na trening podacima, trostrukom stratifikovanom validacijom. Koristio sam F1 jer su kupovine ređe i sama tačnost može zavarati. Sve transformacije su unutar Pipeline postupka.'),
+('Rezultati', '\n'.join(lines)),
+('Zaključak', f'Prema validacionoj F1 meri izabrao bih model {cv_winner}. Na testu najveći F1 ima {test_winner}. Preciznost pokazuje pouzdanost najava, a odziv koliko kupovina pronalazimo. Rezultati su vezani za ovaj skup i podelu. Za predviđanje tokom posete potrebno je koristiti samo tada poznate informacije i proveriti PageValues.')]); save(d,'Govor_za_odbranu')
+print('Obnovljena sva tri PDF dokumenta; izveštaj ima dve strane.')

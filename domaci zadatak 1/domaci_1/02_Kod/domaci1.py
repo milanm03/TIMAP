@@ -60,7 +60,7 @@ def load_data():
 
 
 def explore(train):
-    # EDA samo na treningu; test nije korišćen za izbor ulaza ili modela.
+    
     cols = FEATURES + [TARGET]
     corr = train[cols].corr()
     corr.to_csv(OUT / 'korelacije_trening.csv')

@@ -1,0 +1,4 @@
+﻿Klasifikator,CV F1,Parametri
+SVM,0.6525971108186931,"{'model__C': 10, 'model__class_weight': 'balanced', 'model__gamma': 0.01}"
+Naivni Bajes,0.3268549964028901,{'model__var_smoothing': 1e-05}
+Logistička regresija,0.6100976330180304,"{'model__C': 0.1, 'model__class_weight': 'balanced'}"

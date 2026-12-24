@@ -1,4 +1,4 @@
-﻿# %% 1. Učitavanje podataka i priprema izlaznih foldera
+# %% 1. Učitavanje podataka i priprema izlaznih foldera
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -8,6 +8,9 @@ from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.pipeline import Pipeline
 from sklearn.svm import SVC
+from sklearn.naive_bayes import GaussianNB
+from sklearn.linear_model import LogisticRegression
+from sklearn.base import clone
 from sklearn.metrics import (accuracy_score, precision_score, recall_score, f1_score,
                              roc_auc_score, confusion_matrix, ConfusionMatrixDisplay,
                              RocCurveDisplay, PrecisionRecallDisplay)
@@ -64,35 +67,56 @@ num = X.columns.drop(cat + ["Weekend"])
 prep = ColumnTransformer([("brojevi", StandardScaler(), num),
                           ("kategorije", OneHotEncoder(handle_unknown="ignore", sparse_output=False), cat),
                           ("vikend", "passthrough", ["Weekend"])])
-model = Pipeline([("priprema", prep), ("svm", SVC(kernel="rbf", cache_size=400))])
 
-# %% 4. Izbor parametara prema F1 meri na obučavajućem skupu
-params = {"svm__C": [1, 10], "svm__class_weight": [None, "balanced"],
-          "svm__gamma": ["scale", 0.01]}
+# %% 4. Izbor parametara sva tri klasifikatora istom unakrsnom validacijom
+# Sve transformacije uče se unutar svakog trening preklopa, bez pristupa testu.
+# GaussianNB radi sa gustim numeričkim ulazom; one-hot kolone su aproksimacija
+# njegove pretpostavke normalnosti. Uslovna nezavisnost atributa može biti naručena.
+candidates = {
+    "SVM": (SVC(kernel="rbf", cache_size=400),
+            {"model__C": [1, 10], "model__class_weight": [None, "balanced"],
+             "model__gamma": ["scale", 0.01]}),
+    "Naivni Bajes": (GaussianNB(), {"model__var_smoothing": [1e-9, 1e-7, 1e-5]}),
+    "Logistička regresija": (LogisticRegression(max_iter=2000, random_state=42),
+                            {"model__C": [0.1, 1, 10],
+                             "model__class_weight": [None, "balanced"]})
+}
 cv = StratifiedKFold(n_splits=3, shuffle=True, random_state=42)
-search = GridSearchCV(model, params, scoring="f1", cv=cv, n_jobs=1, error_score="raise")
-search.fit(Xtr, ytr)
-results = pd.DataFrame(search.cv_results_).sort_values("rank_test_score")
-save_table(results, "validacija")
-print(results[["params", "mean_test_score", "std_test_score"]].to_string(index=False))
-print("Izabrani parametri", search.best_params_)
+models, validation, selection = {}, [], []
+for name, (estimator, params) in candidates.items():
+    pipeline = Pipeline([("priprema", clone(prep)), ("model", estimator)])
+    search = GridSearchCV(pipeline, params, scoring="f1", cv=cv, n_jobs=1, error_score="raise")
+    search.fit(Xtr, ytr)
+    models[name] = search.best_estimator_
+    result = pd.DataFrame(search.cv_results_)
+    result.insert(0, "Klasifikator", name)
+    validation.append(result)
+    selection.append({"Klasifikator": name, "CV F1": search.best_score_,
+                      "Parametri": str(search.best_params_)})
+    print(name, search.best_params_, "CV F1:", search.best_score_)
+save_table(pd.concat(validation, ignore_index=True), "validacija")
+save_table(pd.DataFrame(selection).set_index("Klasifikator"), "izbor_modela")
 
-# %% 5. Poređenje na izdvojenom test skupu
-model.fit(Xtr, ytr)
-models = {"Osnovni SVM": model, "Odabrani SVM": search.best_estimator_}
+# %% 5. Poređenje tri klasifikatora na istom izdvojenom test skupu
+# Modeli su već ponovo obučeni na celom trening skupu kroz GridSearchCV.
+def ranking_score(clf, X):
+    if hasattr(clf, "decision_function"):
+        return clf.decision_function(X)
+    return clf.predict_proba(X)[:, 1]
+
 scores = {}
 pred = pd.DataFrame({"Stvarno": yte})
 for name, clf in models.items():
     p = clf.predict(Xte)
     pred[name] = p
     scores[name] = [accuracy_score(yte, p), precision_score(yte, p), recall_score(yte, p),
-                    f1_score(yte, p), roc_auc_score(yte, clf.decision_function(Xte))]
+                    f1_score(yte, p), roc_auc_score(yte, ranking_score(clf, Xte))]
 metrics = pd.DataFrame.from_dict(scores, orient="index",
                                 columns=["Tačnost", "Preciznost", "Odziv", "F1", "ROC AUC"])
 print(metrics.round(4))
 save_table(metrics, "metrike")
 save_table(pred, "predikcije")
-fig, axes = plt.subplots(1, 2, figsize=(9, 3.6))
+fig, axes = plt.subplots(1, 3, figsize=(15, 4))
 for ax, name in zip(axes, models):
     cm = confusion_matrix(yte, pred[name])
     print(name, cm)
